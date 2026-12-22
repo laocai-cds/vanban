@@ -119,6 +119,20 @@ tbody th.ld .av{background:#fff;color:var(--a);border:2px solid #ffe68a}
 tbody th.ld b{white-space:nowrap;font-size:14px}
 @media(min-width:801px){html body th.ld{width:17%;padding:8px 6px}tbody th.ld .who{padding:8px 6px;gap:6px}tbody th.ld .av{width:30px;height:30px;font-size:10px}}
 @media(min-width:801px) and (max-width:1200px){tbody th.ld b{font-size:12.5px}tbody th.ld .av{display:none}}
+/* Dòng tiêu đề: mỗi thứ một màu; hôm nay màu vàng */
+html body thead th{color:#fff;background:var(--t)}
+html body thead th small{color:#fff;opacity:.92}
+thead th:nth-child(1){--t:linear-gradient(135deg,#0b2f55,#14507f)}
+html body thead th.ld{background:var(--t);color:#ffe68a}
+thead th:nth-child(2){--t:linear-gradient(135deg,#1d6fd8,#0b4f9c)}
+thead th:nth-child(3){--t:linear-gradient(135deg,#0f9d8a,#0a6e63)}
+thead th:nth-child(4){--t:linear-gradient(135deg,#2e9e4b,#1c6e32)}
+thead th:nth-child(5){--t:linear-gradient(135deg,#8b5cf6,#5b21b6)}
+thead th:nth-child(6){--t:linear-gradient(135deg,#d6468b,#9d174d)}
+thead th:nth-child(7){--t:linear-gradient(135deg,#f07a1f,#b74d06)}
+thead th:nth-child(8){--t:linear-gradient(135deg,#e0364a,#a50f22)}
+html body thead th.now{background:linear-gradient(135deg,#ffe27a,#f5b820);color:#5c3b00;box-shadow:inset 0 0 0 2px #fff}
+html body thead th.now small{color:#5c3b00}
 </style>
 </head>
 <body>
