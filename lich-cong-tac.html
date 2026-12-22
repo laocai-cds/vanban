@@ -49,6 +49,15 @@ tbody tr:hover{background:color-mix(in srgb,var(--c) 11%,#fff)}
 td.dd{color:#0f766e}
 .xe{display:inline-block;padding:2px 8px;border-radius:8px;background:#ffedd5;color:#9a3412;font-size:12.5px}
 @media(max-width:700px){table{table-layout:auto}tbody tr{border-left:5px solid var(--c)}h2{border-radius:10px;margin-bottom:8px}table{border-top:0;background:transparent}tbody tr:nth-child(odd){background:#fff}}
+#src{display:flex;gap:6px;margin-bottom:10px}
+#src button[aria-pressed=true]{background:linear-gradient(135deg,#0e7490,#14b8c4);border-color:#0e7490;color:#fff}
+#tpl{background:#ecfeff;border-color:#67d4e0;color:#0e7490}
+#up{background:linear-gradient(135deg,#8b5cf6,#6d28d9);border-color:#6d28d9;color:#fff}
+[hidden]{display:none!important}
+#pv{background:#fff;border:2px solid #8b5cf6;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+#pv input{font:inherit;padding:9px 12px;border-radius:999px;border:1px solid #bcd3ee;margin-right:8px;max-width:100%}
+#pv ul{max-height:170px;overflow:auto;padding-left:18px}
+#pvMsg{color:#b3141c;font-weight:600}
 </style>
 </head>
 <body>
@@ -56,19 +65,61 @@ td.dd{color:#0f766e}
 <h1>Lịch công tác tuần</h1>
 <p id="sub" role="status" aria-live="polite">Đang tải…</p>
 </div>
+<div id="src"><button type="button" data-src="web" aria-pressed="true">Lịch từ laocai.net.vn</button><button type="button" data-src="sheet">Lịch tải lên</button></div>
 <div class="bar">
   <button type="button" data-w="-1">Tuần trước</button>
   <button type="button" data-w="0" aria-pressed="true">Tuần này</button>
   <button type="button" data-w="1">Tuần sau</button>
   <select id="who" aria-label="Lọc theo lãnh đạo"><option value="">Tất cả lãnh đạo</option></select>
   <button type="button" id="sync">⟳ Đồng bộ</button>
+  <button type="button" id="tpl">⬇ Tải file mẫu</button>
+  <button type="button" id="up" hidden>⬆ Up lịch từ Excel</button>
+  <input type="file" id="file" accept=".xlsx,.xls" hidden>
   <button type="button" id="xls" disabled>Xuất Excel</button>
+</div>
+<div id="pv" hidden>
+  <b id="pvTitle"></b><ul id="pvList"></ul>
+  <input type="password" id="code" placeholder="Mã đồng bộ" autocomplete="off">
+  <button type="button" id="save">Lưu lên trang</button> <button type="button" id="cancel">Huỷ</button>
+  <p id="pvMsg" role="status"></p>
 </div>
 <div id="out"></div>
 <script>
 const API=(location.hostname.endsWith('.github.io')?'https://vanban.pages.dev/':'')+'lich-nguon';
 const $=s=>document.querySelector(s);
-let rows=[],days=[],seq=0,tuan=0;
+let rows=[],days=[],seq=0,tuan=0,nguon='web',cho=[];
+const EP='https://script.google.com/macros/s/AKfycbwA6gO_3VpRmqjs1qIPprnFzo-Ala4uBqsYK3620rzqv3bl_27N623RFnf9V9wXxV12/exec';
+const TAB='Lịch công tác',COT=['Ngày','Lãnh đạo','Chức vụ','Buổi','Giờ','Nội dung','Địa điểm','Ghi chú'];
+const THU=['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+const p2=n=>String(n).padStart(2,'0');
+const fmt=d=>p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear();
+// Ngày: nhận dd/mm/yyyy, số ngày của Excel, hoặc chuỗi ISO do Google Sheet trả về
+function ngayCua(v){
+  if(typeof v==='number'){if(v<40000||v>80000)return '';const d=new Date(Date.UTC(1899,11,30)+Math.floor(v)*864e5);return p2(d.getUTCDate())+'/'+p2(d.getUTCMonth()+1)+'/'+d.getUTCFullYear()}
+  const s=String(v||'').trim();let m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(s);
+  if(m){const d=new Date(+m[3],+m[2]-1,+m[1]);return d.getDate()===+m[1]&&d.getMonth()===+m[2]-1?fmt(d):''}
+  if(/^\d{4}-\d\d-\d\d/.test(s)){const d=new Date(s);return isNaN(d)?'':fmt(d)}
+  return '';
+}
+const gioCua=v=>{if(typeof v==='number'&&v>=0&&v<1){const m=Math.round(v*1440);return p2(Math.floor(m/60))+'h'+p2(m%60)}return String(v==null?'':v).trim()};
+const soNgay=n=>+n.split('/').reverse().join('');
+const BUOI={'sáng':0,'cả ngày':1,'chiều':2,'tối':3};
+const xep=(a,b)=>soNgay(a.ngay)-soNgay(b.ngay)||(BUOI[a.buoi.toLowerCase()]??4)-(BUOI[b.buoi.toLowerCase()]??4)||a.gio.localeCompare(b.gio);
+function jsonp(url){return new Promise((ok,no)=>{const cb='__l'+Date.now()+Math.random().toString(36).slice(2),sc=document.createElement('script');
+  const xong=(e,v)=>{clearTimeout(t);delete window[cb];sc.remove();e?no(e):ok(v)};const t=setTimeout(()=>xong(new Error('Google Sheet không phản hồi.')),12000);
+  window[cb]=v=>xong(null,v);sc.onerror=()=>xong(new Error('Không kết nối được Google Sheet.'));sc.src=url+'&callback='+cb+'&_='+Date.now();document.head.appendChild(sc)})}
+// Đọc toàn bộ lịch đã up. Tab chưa có thì tiêu đề cột không khớp, coi như chưa có lịch.
+async function docSheet(){
+  const d=await jsonp(EP+'?action=read&tab='+encodeURIComponent(TAB));
+  if(!d||!d.ok||!Array.isArray(d.headers)||String(d.headers[0])!==COT[0]||String(d.headers[5])!==COT[5])return [];
+  return (d.rows||[]).map(r=>{const c=r.map(x=>String(x==null?'':x).trim());return {ngay:ngayCua(c[0]),ten:c[1]||'',cv:c[2]||'',buoi:c[3]||'',gio:c[4]||'',nd:c[5]||'',dd:c[6]||'',gc:c[7]||''}}).filter(r=>r.ngay&&r.nd);
+}
+function tuanSheet(all,week){
+  const t=new Date();t.setHours(12,0,0,0);t.setDate(t.getDate()-(t.getDay()+6)%7+week*7);
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(t);d.setDate(t.getDate()+i);return {thu:THU[d.getDay()],ngay:fmt(d)}});
+  const rows=[];days.forEach(d=>all.filter(r=>r.ngay===d.ngay).sort(xep).forEach(r=>rows.push({...r,thu:d.thu})));
+  return {days,rows};
+}
 const txt=e=>e?e.textContent.replace(/\s+/g,' ').trim():'';
 
 function parse(html){
@@ -129,9 +180,14 @@ async function load(week,moi){
   const me=++seq;tuan=week;$('#sync').disabled=!!moi;rows=[];days=[];$('#out').textContent='';$('#xls').disabled=true;$('#sub').textContent=moi?'Đang đồng bộ…':'Đang tải…';
   document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.w===week)));
   try{
-    const r=await fetch(API+'?week='+week+(moi?'&moi=1':''),moi?{cache:'no-store'}:{});
-    if(!r.ok)throw new Error('Không lấy được lịch (mã '+r.status+').');
-    const d=parse(await r.text());if(me!==seq)return;
+    let d;
+    if(nguon==='sheet')d=tuanSheet(await docSheet(),week);
+    else{
+      const r=await fetch(API+'?week='+week+(moi?'&moi=1':''),moi?{cache:'no-store'}:{});
+      if(!r.ok)throw new Error('Không lấy được lịch (mã '+r.status+').');
+      d=parse(await r.text());
+    }
+    if(me!==seq)return;
     rows=d.rows;days=d.days;
     const who=$('#who'),old=who.value;who.length=1;
     [...new Set(rows.map(r=>r.ten))].forEach(n=>who.add(new Option(n,n)));
@@ -163,6 +219,82 @@ async function xuat(){
 
 document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>load(+b.dataset.w));
 $('#who').onchange=render;$('#xls').onclick=xuat;$('#sync').onclick=()=>load(tuan,true);
+
+document.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>chonNguon(b.dataset.src));
+function chonNguon(n){nguon=n;document.querySelectorAll('[data-src]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.src===n)));load(tuan)}
+
+// Nút up chỉ hiện với quản trị đang đăng nhập ở trang chính
+const quyen=()=>{try{return parent!==window&&parent.lichQuanTri?parent.lichQuanTri():null}catch(_){return null}};
+function capNhatQuyen(){const q=quyen();$('#up').hidden=!(q&&q.admin)}
+window.capNhatQuyen=capNhatQuyen;capNhatQuyen();setInterval(capNhatQuyen,2000);
+
+$('#tpl').onclick=async()=>{try{
+  await loadXLSX();
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.aoa_to_sheet([COT]);ws['!cols']=[12,24,30,10,8,70,36,20].map(wch=>({wch}));
+  XLSX.utils.book_append_sheet(wb,ws,'Lịch');
+  const hd=XLSX.utils.aoa_to_sheet([['Điền lịch vào trang tính "Lịch", mỗi công việc một dòng. Không đổi tên, thứ tự cột.'],
+    ['Ngày: dạng ngày/tháng/năm. Buổi: Sáng, Chiều, Tối hoặc Cả ngày. Giờ: ví dụ 08h00 (có thể để trống).'],
+    ['Bắt buộc: Ngày, Lãnh đạo, Nội dung.'],['Up lên sẽ THAY toàn bộ lịch đã up của những ngày có trong file.'],[],['Ví dụ:'],COT,
+    ['21/12/2026','Nguyễn Văn A','Bí thư Đảng ủy','Sáng','08h00','Họp giao ban','PH số 1','']]);
+  hd['!cols']=ws['!cols'];XLSX.utils.book_append_sheet(wb,hd,'Hướng dẫn');
+  XLSX.writeFile(wb,'mau-lich-cong-tac-van-ban.xlsx');
+}catch(e){$('#sub').textContent=e.message}};
+
+$('#up').onclick=()=>{$('#file').value='';$('#file').click()};
+$('#cancel').onclick=()=>{$('#pv').hidden=true;cho=[]};
+$('#file').onchange=async()=>{
+  const f=$('#file').files[0];if(!f)return;
+  cho=[];$('#pv').hidden=false;$('#pvList').textContent='';$('#pvMsg').textContent='';$('#save').disabled=true;
+  try{
+    await loadXLSX();
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),ws=wb.Sheets['Lịch']||wb.Sheets[wb.SheetNames[0]];
+    const data=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});
+    const h=(data[0]||[]).map(x=>String(x).trim());
+    if(COT.some((c,i)=>h[i]!==c))throw new Error('File không đúng mẫu. Bấm "Tải file mẫu" rồi điền lại.');
+    const loi=[];
+    data.slice(1).forEach((r,i)=>{
+      if(r.every(x=>String(x).trim()===''))return;
+      const t=k=>String(r[k]==null?'':r[k]).trim();
+      const o={ngay:ngayCua(r[0]),ten:t(1),cv:t(2),buoi:t(3),gio:gioCua(r[4]),nd:t(5),dd:t(6),gc:t(7)};
+      if(!o.ngay||!o.ten||!o.nd)loi.push('Dòng '+(i+2)+': thiếu hoặc sai '+[!o.ngay&&'Ngày',!o.ten&&'Lãnh đạo',!o.nd&&'Nội dung'].filter(Boolean).join(', '));
+      else cho.push(o);
+    });
+    if(loi.length){cho=[];loi.slice(0,20).forEach(x=>$('#pvList').append(el('li',x)));$('#pvTitle').textContent='File có '+loi.length+' dòng lỗi, chưa lưu gì.';return}
+    if(!cho.length)throw new Error('File chưa có dòng lịch nào.');
+    cho.sort(xep);
+    $('#pvTitle').textContent=cho.length+' mục, ngày '+[...new Set(cho.map(r=>r.ngay))].join(', ')+'. Lịch đã up của các ngày này sẽ được thay.';
+    cho.forEach(r=>$('#pvList').append(el('li',[r.ngay,r.buoi,r.gio,r.ten+':',r.nd].filter(Boolean).join(' '))));
+    try{$('#code').value=localStorage.getItem('vb_token')||''}catch(_){}
+    $('#save').disabled=false;
+  }catch(e){cho=[];$('#pvTitle').textContent=e.message}
+};
+
+$('#save').onclick=async()=>{
+  const code=$('#code').value.trim(),msg=t=>$('#pvMsg').textContent=t,q=quyen();
+  if(!q||!q.admin)return msg('Cần đăng nhập quản trị ở trang chính.');
+  if(!code)return msg('Nhập mã đồng bộ.');
+  $('#save').disabled=true;msg('Đang lưu…');
+  try{
+    const thay=new Set(cho.map(r=>r.ngay));
+    const moc=new Date();moc.setDate(moc.getDate()-60);const cu=soNgay(fmt(moc));
+    const all=[...(await docSheet()).filter(r=>!thay.has(r.ngay)&&soNgay(r.ngay)>=cu),...cho].sort(xep);
+    // chặn Google Sheet hiểu nội dung thành công thức
+    const an=v=>/^[=+\-@]/.test(v)?"'"+v:v;
+    const rows=all.map(r=>[r.ngay,r.ten,r.cv,r.buoi,r.gio,r.nd,r.dd,r.gc].map(an));
+    await fetch(EP,{method:'POST',mode:'no-cors',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tab:TAB,headers:COT,rows,token:code,idToken:q.idToken,source:'website-lich'})});
+    const khoa=l=>l.filter(r=>thay.has(r.ngay)).map(r=>r.ngay+'|'+r.ten+'|'+r.nd.replace(/^'/,'').replace(/\s+/g,' ')).sort().join('\n'),muon=khoa(cho);
+    let ok=false;
+    for(let i=0;i<4&&!ok;i++){await new Promise(r=>setTimeout(r,2200));try{ok=khoa(await docSheet())===muon}catch(_){}}
+    if(!ok)throw new Error('Đã gửi nhưng chưa thấy Google Sheet cập nhật. Kiểm tra mã đồng bộ.');
+    try{localStorage.setItem('vb_token',code)}catch(_){}
+    $('#pv').hidden=true;cho=[];
+    const dau=new Date();dau.setHours(0,0,0,0);dau.setDate(dau.getDate()-(dau.getDay()+6)%7);
+    const [d,m,y]=[...thay][0].split('/').map(Number);tuan=Math.floor(Math.round((new Date(y,m-1,d)-dau)/864e5)/7);
+    chonNguon('sheet');
+  }catch(e){msg(e.message)}
+  $('#save').disabled=false;
+};
 load(0);
 </script>
 </body>
