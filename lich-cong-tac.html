@@ -4,78 +4,95 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lịch công tác tuần · Đảng bộ xã Văn Bàn</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:16px;font:14px/1.5 "Be Vietnam Pro",system-ui,Segoe UI,Roboto,Arial,sans-serif;color:#1d2433;background:#f4f8fc}
-h1{margin:0 44px 2px 0;font-size:20px;color:#134580}
-#sub{margin:0 0 12px;color:#4b5568}
-.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-button,select{font:600 13px/1 inherit;font-family:inherit;padding:10px 14px;border-radius:999px;border:1px solid #bcd3ee;background:#fff;color:#134580;cursor:pointer}
-button[aria-pressed=true]{background:#1f64b4;border-color:#1f64b4;color:#fff}
-#xls{margin-left:auto;background:#15803d;border-color:#15803d;color:#fff}
-button:disabled{opacity:.5;cursor:default}
-h2{font-size:15px;margin:18px 0 8px;color:#134580}
-table{width:100%;border-collapse:collapse;background:#fff}
-th,td{border:1px solid #d5e2f2;padding:7px 9px;text-align:left;vertical-align:top}
-th{background:#e6f0fb;font-size:12.5px}
-td small{display:block;color:#5b6475}
-@media(max-width:700px){
- thead{display:none}table,tbody,tr,td{display:block;width:100%}
- tr{margin-bottom:8px;border:1px solid #d5e2f2;border-radius:10px;overflow:hidden}
- td{border:0;padding:3px 10px}td:empty{display:none}
-}
-
-/* ===== Màu sắc ===== */
-body{background:linear-gradient(180deg,#e3f1ff,#f7fbff 320px) fixed}
-.head{background:linear-gradient(115deg,#0b4f9c,#1976d2 60%,#14b8c4);color:#fff;border-radius:14px;padding:14px 56px 14px 16px;margin-bottom:12px;box-shadow:0 8px 20px -10px #0b4f9c99}
-.head h1{color:#ffe68a;margin:0 0 2px}.head #sub{color:#fff;margin:0}
-[data-w="-1"],[data-w="0"],[data-w="1"]{background:#e8f2ff;border-color:#9cc5f5;color:#0b4f9c}
-button[aria-pressed=true]{background:linear-gradient(135deg,#1976d2,#0b4f9c);border-color:#0b4f9c;color:#fff}
-#who{background:#f3e8ff;border-color:#d3b4f8;color:#6b21a8}
-#sync{background:linear-gradient(135deg,#fbbf24,#f97316);border-color:#ea8a0c;color:#3b1d00}
-#xls{background:linear-gradient(135deg,#22c55e,#15803d)}
-.day{--c:#1976d2;margin-top:16px}
-h2{display:inline-block;margin:0;padding:6px 16px;border-radius:10px 10px 0 0;background:var(--c);color:#fff}
-table{table-layout:fixed;border-top:3px solid var(--c)}
-th{background:color-mix(in srgb,var(--c) 14%,#fff);color:color-mix(in srgb,var(--c) 70%,#000)}
-th:nth-child(1){width:23%}th:nth-child(2){width:12%}th:nth-child(4){width:19%}th:nth-child(5){width:12%}
-tbody tr:nth-child(even){background:color-mix(in srgb,var(--c) 5%,#fff)}
-tbody tr:hover{background:color-mix(in srgb,var(--c) 11%,#fff)}
-.who{display:flex;gap:9px;align-items:flex-start}
-.av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;background:var(--a)}
-.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:700;font-size:12px;margin-right:6px;background:#dcfce7;color:#166534}
-.tag.sang{background:#fef3c7;color:#92400e}.tag.chieu{background:#dbeafe;color:#1e40af}.tag.toi{background:#ede9fe;color:#5b21b6}
-.gio{font-weight:700;color:#b3141c;white-space:nowrap}
-td.dd{color:#0f766e}
-.xe{display:inline-block;padding:2px 8px;border-radius:8px;background:#ffedd5;color:#9a3412;font-size:12.5px}
-@media(max-width:700px){table{table-layout:auto}tbody tr{border-left:5px solid var(--c)}h2{border-radius:10px;margin-bottom:8px}table{border-top:0;background:transparent}tbody tr:nth-child(odd){background:#fff}}
-#src{display:flex;gap:6px;margin-bottom:10px}
-#src button[aria-pressed=true]{background:linear-gradient(135deg,#0e7490,#14b8c4);border-color:#0e7490;color:#fff}
-#tpl{background:#ecfeff;border-color:#67d4e0;color:#0e7490}
-#up{background:linear-gradient(135deg,#8b5cf6,#6d28d9);border-color:#6d28d9;color:#fff}
+body{margin:0;font:14px/1.5 "Be Vietnam Pro",system-ui,"Segoe UI",Arial,sans-serif;color:#2b2320;background:#f3efe8}
 [hidden]{display:none!important}
-#pv{background:#fff;border:2px solid #8b5cf6;border-radius:12px;padding:12px 14px;margin-bottom:12px}
-#pv input{font:inherit;padding:9px 12px;border-radius:999px;border:1px solid #bcd3ee;margin-right:8px;max-width:100%}
+button,select{font:600 13.5px/1.2 inherit;font-family:inherit;padding:10px 15px;border-radius:10px;border:1px solid #ddd3c2;background:#fbf8f2;color:#2b2320;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:14px;background:linear-gradient(180deg,#9b1c1c,#83151a);border-bottom:4px solid #d9a82e;color:#fff;padding:18px 64px 16px 22px}
+.head img{width:64px;height:64px;border-radius:50%;background:#fff;object-fit:contain;padding:8px}
+.head .t{flex:1;min-width:230px}
+h1{margin:0;font:700 28px/1.2 "Noto Serif",Georgia,serif;text-transform:uppercase}
+.dv{color:#f2c75c;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:13px}
+#sub{margin:2px 0 0;color:#fbe9e7}
+.week{display:flex;gap:8px;flex-wrap:wrap}
+.week button{background:#ffffff1f;border-color:#ffffff55;color:#fff;padding:12px 16px}
+.week button[aria-pressed=true]{background:#f2c75c;border-color:#f2c75c;color:#5c1013}
+.tools{background:#fff;border-bottom:1px solid #e7e0d6;padding:10px 16px}
+#src,.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#src{margin-bottom:8px}
+#src button[aria-pressed=true]{background:#9b1c1c;border-color:#9b1c1c;color:#fff}
+#who{min-width:230px}
+#sync{background:#fbeed0;border-color:#e8cf8c;color:#8a5a00}
+#tpl{background:#eaf4ee;border-color:#b9d8c5;color:#1f6b40}
+#up{background:#9b1c1c;border-color:#9b1c1c;color:#fff}
+#xls{background:#1f7a45;border-color:#1f7a45;color:#fff}
+#pv{background:#fff;border:2px solid #d9a82e;border-radius:12px;padding:12px 14px;margin:12px 16px 0}
+#pv input{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid #ddd3c2;margin-right:8px;max-width:100%}
 #pv ul{max-height:170px;overflow:auto;padding-left:18px}
-#pvMsg{color:#b3141c;font-weight:600}
+#pvMsg{color:#9b1c1c;font-weight:600}
+#out{padding:16px}
+#out>p{text-align:center;color:#7a6f64}
+.days{display:none}
+.wrap{overflow:auto;max-height:calc(100vh - 32px);background:#fff;border:1px solid #e7e0d6;border-radius:14px}
+table{width:100%;min-width:1420px;table-layout:fixed;border-collapse:separate;border-spacing:0}
+th,td{border-right:1px solid #efe9de;border-bottom:1px solid #efe9de;vertical-align:top;text-align:left}
+thead th{position:sticky;top:0;z-index:2;background:#fbf8f2;text-align:center;padding:12px 6px;border-bottom:3px solid #9b1c1c}
+thead th small{display:block;font-weight:500;color:#8a7f73;font-size:13px}
+thead th.now{background:#f8e9c4}
+th.ld{width:230px;position:sticky;left:0;z-index:1;background:#fff;padding:16px 14px;font-weight:400}
+thead th.ld{z-index:3;background:#fbf8f2;color:#8a7f73;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-align:center}
+td{padding:10px}
+td.now{background:#fdf7e8}
+.who{display:flex;gap:10px;align-items:center}
+.av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#9b1c1c;color:#f2c75c;font-weight:700;font-size:12px}
+.who b{display:block;line-height:1.3}.who small{display:block;color:#7a6f64;font-size:12.5px}
+.ev{background:#faf8f3;border:1px solid #ece5d8;border-radius:10px;padding:10px 11px;margin-bottom:8px;overflow-wrap:break-word}
+.ev:last-child{margin-bottom:0}
+.tag{display:inline-block;padding:2px 9px;border-radius:6px;font-weight:700;font-size:12px;margin-right:8px;background:#e5f1e6;color:#2e6b3a}
+.tag.sang{background:#fbeed0;color:#8a5a00}.tag.chieu{background:#e4e9f2;color:#2f4a75}.tag.toi{background:#ece6f6;color:#553c8b}
+.gio{font-weight:700;color:#9b1c1c;font-size:13px}
+.nd{font-weight:500;margin:6px 0 0}
+.ln{display:flex;gap:6px;margin-top:6px;color:#7a6f64;font-size:12.5px;line-height:1.45}
+.ln svg{flex:none;width:14px;height:14px;margin-top:2px;fill:none;stroke:#c9971e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:800px){
+ .head{padding:14px 56px 12px 14px}.head img{width:46px;height:46px;padding:6px}h1{font-size:20px}.head .t{min-width:0}
+ .week{width:100%}.week button{flex:1;padding:10px 4px}
+ #who{min-width:0}#out{padding:10px}
+ .days{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+ .days button{flex:1;min-width:62px;padding:7px 4px}
+ .days button[aria-pressed=true]{background:#9b1c1c;border-color:#9b1c1c;color:#fff}
+ .wrap{overflow:visible;max-height:none;background:none;border:0}
+ table,tbody{display:block;min-width:0}thead{display:none}
+ tr{display:block;background:#fff;border:1px solid #e7e0d6;border-radius:12px;overflow:hidden;margin-bottom:10px}
+ th.ld{display:block;position:static;width:100%;border-right:0;background:#fcfaf5;padding:11px 12px}
+ td{display:none;border:0}td.sel{display:block;width:100%}td.now{background:#fff}
+ tr.trong{display:none}
+}
 </style>
 </head>
 <body>
 <div class="head">
-<h1>Lịch công tác tuần</h1>
-<p id="sub" role="status" aria-live="polite">Đang tải…</p>
+  <img src="logo-co.png" alt="">
+  <div class="t"><h1>Lịch công tác tuần</h1><div class="dv">Đảng ủy xã Văn Bàn</div><p id="sub" role="status" aria-live="polite">Đang tải…</p></div>
+  <div class="week">
+    <button type="button" data-w="-1">‹ Tuần trước</button>
+    <button type="button" data-w="0" aria-pressed="true">Tuần hiện tại</button>
+    <button type="button" data-w="1">Tuần sau ›</button>
+  </div>
 </div>
-<div id="src"><button type="button" data-src="web" aria-pressed="true">Lịch từ laocai.net.vn</button><button type="button" data-src="sheet">Lịch tải lên</button></div>
-<div class="bar">
-  <button type="button" data-w="-1">Tuần trước</button>
-  <button type="button" data-w="0" aria-pressed="true">Tuần này</button>
-  <button type="button" data-w="1">Tuần sau</button>
-  <select id="who" aria-label="Lọc theo lãnh đạo"><option value="">Tất cả lãnh đạo</option></select>
-  <button type="button" id="sync">⟳ Đồng bộ</button>
-  <button type="button" id="tpl">⬇ Tải file mẫu</button>
-  <button type="button" id="up" hidden>⬆ Up lịch từ Excel</button>
-  <input type="file" id="file" accept=".xlsx,.xls" hidden>
-  <button type="button" id="xls" disabled>Xuất Excel</button>
+<div class="tools">
+  <div id="src"><button type="button" data-src="web" aria-pressed="true">Lịch từ laocai.net.vn</button><button type="button" data-src="sheet">Lịch tải lên</button></div>
+  <div class="bar">
+    <select id="who" aria-label="Lọc theo lãnh đạo"><option value="">Tất cả lãnh đạo</option></select>
+    <button type="button" id="sync">⟳ Đồng bộ</button>
+    <button type="button" id="tpl">⬇ Tải file mẫu</button>
+    <button type="button" id="up" hidden>⬆ Up lịch từ Excel</button>
+    <input type="file" id="file" accept=".xlsx,.xls" hidden>
+    <button type="button" id="xls" disabled>Xuất Excel</button>
+  </div>
 </div>
 <div id="pv" hidden>
   <b id="pvTitle"></b><ul id="pvList"></ul>
@@ -147,33 +164,36 @@ function parse(html){
 const shown=()=>rows.filter(r=>!$('#who').value||r.ten===$('#who').value);
 function el(tag,text){const e=document.createElement(tag);if(text!=null)e.textContent=text;return e}
 
-const MAU=['#1976d2','#0f9d58','#d9480f','#7c3aed','#c2185b','#0e7490','#b3141c'];
-const AV=['#b3141c','#1976d2','#0f9d58','#d9480f','#7c3aed','#c2185b','#0e7490','#a16207','#4338ca','#15803d','#9d174d'];
+const ICON={dd:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+  gc:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5a6 6 0 0 1 3 5.5"/></svg>'};
+let chon='';
+function the(r){
+  const c=el('div');c.className='ev';
+  if(r.buoi){const k=el('span',r.buoi);k.className='tag '+({'sáng':'sang','chiều':'chieu','tối':'toi'}[r.buoi.toLowerCase()]||'');c.append(k)}
+  if(r.gio){const g=el('span',r.gio);g.className='gio';c.append(g)}
+  const n=el('div',r.nd);n.className='nd';c.append(n);
+  [['dd',r.dd],['gc',r.gc]].forEach(([k,v])=>{if(!v)return;const l=el('div');l.className='ln';l.innerHTML=ICON[k];l.append(el('span',v));c.append(l)});
+  return c;
+}
 function render(){
   const out=$('#out'),list=shown();out.textContent='';
-  const names=[...new Set(rows.map(r=>r.ten))];
-  days.forEach((d,i)=>{
-    const l=list.filter(r=>r.ngay===d.ngay);if(!l.length)return;
-    const box=el('section');box.className='day';box.style.setProperty('--c',MAU[i%MAU.length]);
-    box.append(el('h2',d.thu+', '+d.ngay));
-    const t=el('table'),hd=el('tr'),tb=el('tbody'),th=el('thead');
-    ['Lãnh đạo','Thời gian','Nội dung','Địa điểm','Ghi chú'].forEach(x=>hd.append(el('th',x)));
-    th.append(hd);t.append(th,tb);
-    l.forEach(r=>{
-      const tr=el('tr'),a=el('td'),w=el('div'),av=el('span',r.ten.split(' ').slice(-3).map(x=>x[0]).join('')),info=el('div');
-      w.className='who';av.className='av';av.style.setProperty('--a',AV[names.indexOf(r.ten)%AV.length]);
-      info.append(el('b',r.ten),el('small',r.cv));w.append(av,info);a.append(w);
-      const tg=el('td');
-      if(r.buoi){const k=el('span',r.buoi);k.className='tag '+({'sáng':'sang','chiều':'chieu','tối':'toi'}[r.buoi.toLowerCase()]||'');tg.append(k)}
-      if(r.gio){const g=el('span',r.gio);g.className='gio';tg.append(g)}
-      const dd=el('td',r.dd);dd.className='dd';
-      const gc=el('td');if(r.gc){const k=el('span',r.gc);k.className='xe';gc.append(k)}
-      tr.append(a,tg,el('td',r.nd),dd,gc);tb.append(tr);
-    });
-    box.append(t);out.append(box);
-  });
-  if(!list.length)out.append(el('p','Không có lịch công tác.'));
   $('#xls').disabled=!list.length;
+  if(!list.length){out.append(el('p','Không có lịch công tác.'));return}
+  const nay=fmt(new Date());
+  if(!days.some(d=>d.ngay===chon))chon=days.some(d=>d.ngay===nay)?nay:days[0].ngay;
+  const tabs=el('div');tabs.className='days';
+  days.forEach(d=>{const b=el('button',d.thu.replace('Thứ ','T.').replace('Chủ Nhật','CN'));b.type='button';b.append(el('br'),d.ngay.slice(0,5));b.setAttribute('aria-pressed',String(d.ngay===chon));b.onclick=()=>{chon=d.ngay;render()};tabs.append(b)});
+  const wrap=el('div'),t=el('table'),th=el('thead'),hd=el('tr'),tb=el('tbody');wrap.className='wrap';
+  const c0=el('th','Lãnh đạo');c0.className='ld';hd.append(c0);
+  days.forEach(d=>{const h=el('th',(d.ngay===nay?'★ ':'')+d.thu);h.append(el('small',d.ngay.slice(0,5)));if(d.ngay===nay)h.className='now';hd.append(h)});
+  [...new Set(list.map(r=>r.ten))].forEach(ten=>{
+    const cua=list.filter(r=>r.ten===ten),tr=el('tr'),a=el('th'),w=el('div'),av=el('span',ten.split(' ').slice(-3).map(x=>x[0]).join('')),info=el('div');
+    a.className='ld';w.className='who';av.className='av';info.append(el('b',ten),el('small',(cua.find(r=>r.cv)||{}).cv||''));w.append(av,info);a.append(w);tr.append(a);
+    days.forEach(d=>{const td=el('td');td.className=[d.ngay===nay?'now':'',d.ngay===chon?'sel':''].join(' ');cua.filter(r=>r.ngay===d.ngay).forEach(r=>td.append(the(r)));tr.append(td)});
+    if(!cua.some(r=>r.ngay===chon))tr.className='trong';
+    tb.append(tr);
+  });
+  th.append(hd);t.append(th,tb);wrap.append(t);out.append(tabs,wrap);
 }
 
 async function load(week,moi){
@@ -192,7 +212,7 @@ async function load(week,moi){
     const who=$('#who'),old=who.value;who.length=1;
     [...new Set(rows.map(r=>r.ten))].forEach(n=>who.add(new Option(n,n)));
     who.value=[...who.options].some(o=>o.value===old)?old:'';
-    $('#sub').textContent='Đảng ủy xã Văn Bàn · từ '+days[0].ngay+' đến '+days[days.length-1].ngay+(moi?' · Đã đồng bộ lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'');
+    $('#sub').textContent='Từ ngày '+days[0].ngay+' đến '+days[days.length-1].ngay+(moi?' · Đã đồng bộ lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'');
     render();
   }catch(e){if(me===seq)$('#sub').textContent=e.message||'Không lấy được lịch.'}
   if(me===seq)$('#sync').disabled=false;
