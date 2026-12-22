@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lịch công tác tuần · Đảng bộ xã Văn Bàn</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;font:14px/1.5 "Be Vietnam Pro",system-ui,Segoe UI,Roboto,Arial,sans-serif;color:#1d2433;background:#f4f8fc}
+h1{margin:0 44px 2px 0;font-size:20px;color:#134580}
+#sub{margin:0 0 12px;color:#4b5568}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button,select{font:600 13px/1 inherit;font-family:inherit;padding:10px 14px;border-radius:999px;border:1px solid #bcd3ee;background:#fff;color:#134580;cursor:pointer}
+button[aria-pressed=true]{background:#1f64b4;border-color:#1f64b4;color:#fff}
+#xls{margin-left:auto;background:#15803d;border-color:#15803d;color:#fff}
+button:disabled{opacity:.5;cursor:default}
+h2{font-size:15px;margin:18px 0 8px;color:#134580}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{border:1px solid #d5e2f2;padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#e6f0fb;font-size:12.5px}
+td small{display:block;color:#5b6475}
+@media(max-width:700px){
+ thead{display:none}table,tbody,tr,td{display:block;width:100%}
+ tr{margin-bottom:8px;border:1px solid #d5e2f2;border-radius:10px;overflow:hidden}
+ td{border:0;padding:3px 10px}td:empty{display:none}
+}
+</style>
+</head>
+<body>
+<h1>Lịch công tác tuần</h1>
+<p id="sub" role="status" aria-live="polite">Đang tải…</p>
+<div class="bar">
+  <button type="button" data-w="-1">Tuần trước</button>
+  <button type="button" data-w="0" aria-pressed="true">Tuần này</button>
+  <button type="button" data-w="1">Tuần sau</button>
+  <select id="who" aria-label="Lọc theo lãnh đạo"><option value="">Tất cả lãnh đạo</option></select>
+  <button type="button" id="xls" disabled>Xuất Excel</button>
+</div>
+<div id="out"></div>
+<script>
+const API=(location.hostname.endsWith('.github.io')?'https://vanban.pages.dev/':'')+'lich-nguon';
+const $=s=>document.querySelector(s);
+let rows=[],days=[],seq=0;
+const txt=e=>e?e.textContent.replace(/\s+/g,' ').trim():'';
+
+function parse(html){
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  const panels=[...doc.querySelectorAll('[data-day-panel]')];
+  if(!panels.length)throw new Error('Trang nguồn đã đổi bố cục, chưa đọc được lịch.');
+  const days=[],rows=[];
+  panels.forEach(p=>{
+    const h=p.firstElementChild?p.firstElementChild.children:[];
+    const day={thu:txt(h[0]),ngay:txt(h[1])};days.push(day);
+    p.querySelectorAll('.event-card').forEach(ev=>{
+      const head=ev.parentElement.parentElement.firstElementChild;
+      const info=head&&head.children[1]?head.children[1].children:[];
+      const top=ev.children[0],spans=top?[...top.querySelectorAll('span')].map(txt):[];
+      const by=label=>{const s=ev.querySelector('svg[aria-label="'+label+'"]');return s?txt(s.parentElement):''};
+      rows.push({thu:day.thu,ngay:day.ngay,ten:txt(info[0]),cv:txt(info[1]),
+        buoi:spans.find(s=>/^(Sáng|Chiều|Tối|Cả ngày)$/i.test(s))||'',
+        gio:spans.find(s=>/^\d{1,2}\s*[h:]\s*\d{0,2}$/i.test(s))||'',
+        nd:txt(ev.children[1]),dd:by('Địa điểm'),gc:by('Thành phần')});
+    });
+  });
+  return {days,rows};
+}
+
+const shown=()=>rows.filter(r=>!$('#who').value||r.ten===$('#who').value);
+function el(tag,text){const e=document.createElement(tag);if(text!=null)e.textContent=text;return e}
+
+function render(){
+  const out=$('#out'),list=shown();out.textContent='';
+  days.forEach(d=>{
+    const l=list.filter(r=>r.ngay===d.ngay);if(!l.length)return;
+    out.append(el('h2',d.thu+', '+d.ngay));
+    const t=el('table'),hd=el('tr'),tb=el('tbody'),th=el('thead');
+    ['Lãnh đạo','Thời gian','Nội dung','Địa điểm','Ghi chú'].forEach(x=>hd.append(el('th',x)));
+    th.append(hd);t.append(th,tb);
+    l.forEach(r=>{
+      const tr=el('tr'),a=el('td'),b=el('b',r.ten);a.append(b,el('small',r.cv));
+      tr.append(a,el('td',[r.buoi,r.gio].filter(Boolean).join(' ')),el('td',r.nd),el('td',r.dd),el('td',r.gc));
+      tb.append(tr);
+    });
+    out.append(t);
+  });
+  if(!list.length)out.append(el('p','Không có lịch công tác.'));
+  $('#xls').disabled=!list.length;
+}
+
+async function load(week){
+  const me=++seq;rows=[];days=[];$('#out').textContent='';$('#xls').disabled=true;$('#sub').textContent='Đang tải…';
+  document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.w===week)));
+  try{
+    const r=await fetch(API+'?week='+week);
+    if(!r.ok)throw new Error('Không lấy được lịch (mã '+r.status+').');
+    const d=parse(await r.text());if(me!==seq)return;
+    rows=d.rows;days=d.days;
+    const who=$('#who'),old=who.value;who.length=1;
+    [...new Set(rows.map(r=>r.ten))].forEach(n=>who.add(new Option(n,n)));
+    who.value=[...who.options].some(o=>o.value===old)?old:'';
+    $('#sub').textContent='Đảng ủy xã Văn Bàn · từ '+days[0].ngay+' đến '+days[days.length-1].ngay;
+    render();
+  }catch(e){if(me===seq)$('#sub').textContent=e.message||'Không lấy được lịch.'}
+}
+
+let lib;
+function loadXLSX(){if(window.XLSX)return Promise.resolve();return lib||(lib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.integrity='sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw';s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>{lib=null;no(new Error('Không tải được thư viện Excel.'))};document.head.appendChild(s)}))}
+
+async function xuat(){
+  try{
+    await loadXLSX();
+    const from=days[0].ngay,to=days[days.length-1].ngay;
+    const data=[['LỊCH CÔNG TÁC ĐẢNG ỦY XÃ VĂN BÀN'],['Từ ngày '+from+' đến ngày '+to],[],
+      ['Thứ','Ngày','Lãnh đạo','Chức vụ','Buổi','Giờ','Nội dung công tác','Địa điểm','Ghi chú'],
+      ...shown().map(r=>[r.thu,r.ngay,r.ten,r.cv,r.buoi,r.gio,r.nd,r.dd,r.gc])];
+    const ws=XLSX.utils.aoa_to_sheet(data);
+    ws['!cols']=[10,11,22,30,9,7,70,36,20].map(wch=>({wch}));
+    ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:8}},{s:{r:1,c:0},e:{r:1,c:8}}];
+    ws['!autofilter']={ref:'A4:I'+data.length};
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Lịch tuần');
+    XLSX.writeFile(wb,'lich-cong-tac-van-ban-'+from.split('/').reverse().join('')+'.xlsx');
+  }catch(e){$('#sub').textContent=e.message}
+}
+
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>load(+b.dataset.w));
+$('#who').onchange=render;$('#xls').onclick=xuat;
+load(0);
+</script>
+</body>
+</html>
