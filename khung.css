@@ -43,3 +43,6 @@
  html body nav.tabs #lichBtn>span::after{content:"Lịch"}
 }
 @media(max-width:390px){html body header.bar .brand b{white-space:normal!important;font-size:12px!important;line-height:1.25!important}}
+/* % hai số thập phân trong vòng Top 3: thu chữ cho vừa lòng vòng */
+html body #podium .rg i{font-size:12.5px!important;letter-spacing:-.2px!important}
+@media(max-width:600px){html body #podium .rg i{font-size:13.5px!important}}
