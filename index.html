@@ -3995,7 +3995,7 @@ html body .podium .step .go{color:var(--cd)!important}
 function ov(){return document.getElementById('lichOv')}
 function close(){ov().classList.remove('on');document.body.style.overflow=''}
 document.addEventListener('click',function(e){const t=e.target;if(!t||!t.closest)return;
- if(t.closest('#lichBtn')){e.preventDefault();e.stopPropagation();const f=document.getElementById('lichFr');if(!f.getAttribute('src'))f.src='lich-cong-tac.html';else if(f.contentWindow&&f.contentWindow.capNhatQuyen)f.contentWindow.capNhatQuyen();ov().classList.add('on');document.body.style.overflow='hidden';return}
+ if(t.closest('#lichBtn')){e.preventDefault();e.stopPropagation();const f=document.getElementById('lichFr');if(!f.getAttribute('src'))f.src='lich-cong-tac.html';else if(f.contentWindow&&f.contentWindow.capNhatQuyen){f.contentWindow.capNhatQuyen();ov().classList.add('on');if(f.contentWindow.taiLai)f.contentWindow.taiLai()}ov().classList.add('on');document.body.style.overflow='hidden';return}
  if(t.closest('#lichX')||t===ov())close()
 },true);
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov().classList.contains('on'))close()});

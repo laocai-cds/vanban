@@ -279,8 +279,13 @@ function render(){
   th.append(hd);t.append(th,tb);wrap.append(t);out.append(tabs,wrap);
 }
 
-async function load(week,moi){
-  const me=++seq;tuan=week;$('#sync').disabled=!!moi;rows=[];days=[];$('#out').textContent='';$('#xls').disabled=true;$('#sub').textContent=moi?'Đang đồng bộ…':'Đang tải…';
+// am = tự lấy mới: giữ nguyên bảng đang xem, lỗi thì im lặng giữ lịch cũ
+let dang=0;
+async function load(week,moi,am){
+  if(am&&dang)return;
+  dang++;
+  const me=++seq;tuan=week;
+  if(!am){$('#sync').disabled=!!moi;rows=[];days=[];$('#out').textContent='';$('#xls').disabled=true;$('#sub').textContent=moi?'Đang đồng bộ…':'Đang tải…'}
   document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.w===week)));
   try{
     let d;
@@ -291,15 +296,31 @@ async function load(week,moi){
       d=parse(await r.text());
     }
     if(me!==seq)return;
+    const doi=JSON.stringify([d.rows,d.days])!==JSON.stringify([rows,days]);
+    const cuon=[...document.querySelectorAll('#out,#out .wrap')].map(e=>[e.scrollTop,e.scrollLeft]);
     rows=d.rows;days=d.days;
     const who=$('#who'),old=who.value;who.length=1;
     [...new Set(rows.map(r=>r.ten))].forEach(n=>who.add(new Option(n,n)));
     who.value=[...who.options].some(o=>o.value===old)?old:'';
     $('#sub').textContent='Từ ngày '+days[0].ngay+' đến '+days[days.length-1].ngay+(moi?' · Đã đồng bộ lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'');
-    render();
-  }catch(e){if(me===seq)$('#sub').textContent=e.message||'Không lấy được lịch.'}
+    if(!am||doi){
+      render();
+      if(am)document.querySelectorAll('#out,#out .wrap').forEach((e,i)=>{if(cuon[i]){e.scrollTop=cuon[i][0];e.scrollLeft=cuon[i][1]}});
+    }
+  }catch(e){if(me===seq&&!am)$('#sub').textContent=e.message||'Không lấy được lịch.'}
+  finally{dang--}
   if(me===seq)$('#sync').disabled=false;
 }
+
+// Tự lấy lịch mới: mỗi lần mở lại cửa sổ và 5 phút một lần khi đang mở
+function dangMo(){
+  if(document.hidden)return false;
+  const o=window.frameElement&&window.frameElement.closest('.mkt-ov');
+  return !o||o.classList.contains('on');
+}
+window.taiLai=()=>load(tuan,true,true);
+setInterval(()=>{if(dangMo())window.taiLai()},300000);
+document.addEventListener('visibilitychange',()=>{if(dangMo())window.taiLai()});
 
 let lib;
 function loadXLSX(){if(window.XLSX)return Promise.resolve();return lib||(lib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.integrity='sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw';s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>{lib=null;no(new Error('Không tải được thư viện Excel.'))};document.head.appendChild(s)}))}
