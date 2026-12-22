@@ -240,6 +240,12 @@ function loadXLSX(){if(window.XLSX)return Promise.resolve();return lib||(lib=new
 let libE;
 function loadExcelJS(){if(window.ExcelJS)return Promise.resolve();return libE||(libE=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';s.integrity='sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz';s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>{libE=null;no(new Error('Không tải được thư viện Excel.'))};document.head.appendChild(s)}))}
 
+async function taiVe(wb,ten){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download=ten;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+
 async function xuat(){
   try{
     await loadExcelJS();
@@ -288,10 +294,7 @@ async function xuat(){
         }
       });
     });
-    const a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-    a.download='lich-cong-tac-van-ban-'+from.split('/').reverse().join('')+'.xlsx';
-    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    await taiVe(wb,'lich-cong-tac-van-ban-'+from.split('/').reverse().join('')+'.xlsx');
   }catch(e){$('#sub').textContent=e.message}
 }
 
@@ -306,17 +309,46 @@ const quyen=()=>{try{return parent!==window&&parent.lichQuanTri?parent.lichQuanT
 function capNhatQuyen(){const q=quyen();$('#up').hidden=!(q&&q.admin)}
 window.capNhatQuyen=capNhatQuyen;capNhatQuyen();setInterval(capNhatQuyen,2000);
 
+// File mẫu: dòng 1 của trang "Lịch" phải giữ đúng tên cột (phần up đọc theo đó)
 $('#tpl').onclick=async()=>{try{
-  await loadXLSX();
-  const wb=XLSX.utils.book_new();
-  const ws=XLSX.utils.aoa_to_sheet([COT]);ws['!cols']=[12,24,30,10,8,70,36,20].map(wch=>({wch}));
-  XLSX.utils.book_append_sheet(wb,ws,'Lịch');
-  const hd=XLSX.utils.aoa_to_sheet([['Điền lịch vào trang tính "Lịch", mỗi công việc một dòng. Không đổi tên, thứ tự cột.'],
-    ['Ngày: dạng ngày/tháng/năm. Buổi: Sáng, Chiều, Tối hoặc Cả ngày. Giờ: ví dụ 08h00 (có thể để trống).'],
-    ['Bắt buộc: Ngày, Lãnh đạo, Nội dung.'],['Up lên sẽ THAY toàn bộ lịch đã up của những ngày có trong file.'],[],['Ví dụ:'],COT,
-    ['21/12/2026','Nguyễn Văn A','Bí thư Đảng ủy','Sáng','08h00','Họp giao ban','PH số 1','']]);
-  hd['!cols']=ws['!cols'];XLSX.utils.book_append_sheet(wb,hd,'Hướng dẫn');
-  XLSX.writeFile(wb,'mau-lich-cong-tac-van-ban.xlsx');
+  await loadExcelJS();
+  const wb=new ExcelJS.Workbook();
+  const to_=c=>({type:'pattern',pattern:'solid',fgColor:{argb:'FF'+c}});
+  const vien={style:'thin',color:{argb:'FFD9CFC0'}},khung={top:vien,left:vien,bottom:vien,right:vien};
+  const font=o=>Object.assign({name:'Times New Roman',size:12},o);
+  const rong=[14,26,30,11,9,62,32,20],N=300;
+  const ws=wb.addWorksheet('Lịch',{views:[{state:'frozen',ySplit:1}],properties:{tabColor:{argb:'FF9B1C1C'}},
+    pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'1:1'}});
+  ws.columns=rong.map(width=>({width}));
+  COT.forEach((t,i)=>{const c=ws.getCell(1,i+1);c.value=t;c.font=font({bold:true,color:{argb:'FFFFFFFF'}});c.fill=to_(i===0||i===1||i===5?'9B1C1C':'7A5A2E');c.border=khung;c.alignment={horizontal:'center',vertical:'middle'}});
+  ws.getRow(1).height=28;
+  const ten=[...new Map(rows.map(r=>[r.ten,r.cv])).entries()];
+  for(let n=2;n<=N+1;n++){
+    ws.getRow(n).height=22;
+    for(let k=1;k<=8;k++){
+      const c=ws.getCell(n,k);c.border=khung;c.font=font({});if(n%2)c.fill=to_('FBF8F2');
+      c.alignment={vertical:'middle',wrapText:true,horizontal:k===1||k===4||k===5?'center':'left'};
+      if(k===1)c.numFmt='dd/mm/yyyy';if(k===5)c.numFmt='@';
+    }
+    ws.getCell(n,4).dataValidation={type:'list',allowBlank:true,formulae:['"Sáng,Chiều,Tối,Cả ngày"']};
+    if(ten.length){
+      ws.getCell(n,2).dataValidation={type:'list',allowBlank:true,showErrorMessage:false,formulae:["'Danh sách'!$A$2:$A$"+(ten.length+1)]};
+      ws.getCell(n,3).dataValidation={type:'list',allowBlank:true,showErrorMessage:false,formulae:["'Danh sách'!$B$2:$B$"+(ten.length+1)]};
+    }
+  }
+  const hd=wb.addWorksheet('Hướng dẫn',{views:[{showGridLines:false}]});hd.columns=rong.map(width=>({width}));
+  const dong=(n,text,o,nen,cao)=>{hd.mergeCells(n,1,n,8);const c=hd.getCell(n,1);c.value=text;c.font=font(o);c.alignment={vertical:'middle',indent:1,wrapText:true};if(nen)c.fill=to_(nen);hd.getRow(n).height=cao||22};
+  dong(1,'HƯỚNG DẪN ĐIỀN LỊCH CÔNG TÁC',{size:16,bold:true,color:{argb:'FFFFFFFF'}},'9B1C1C',32);
+  ['1. Điền vào trang tính "Lịch", mỗi công việc một dòng. Không đổi tên, thứ tự cột.',
+   '2. Bắt buộc: Ngày, Lãnh đạo, Nội dung (tiêu đề cột màu đỏ).',
+   '3. Ngày ghi theo ngày/tháng/năm. Giờ ví dụ 08h00, có thể để trống.',
+   '4. Buổi, Lãnh đạo, Chức vụ: chọn trong danh sách sổ xuống hoặc tự gõ.',
+   '5. Up lên sẽ THAY toàn bộ lịch đã up của những ngày có trong file.'].forEach((t,i)=>dong(2+i,t,{},'FBEED0'));
+  dong(8,'Ví dụ',{bold:true,color:{argb:'FF9B1C1C'}});
+  [COT,['21/12/2026','Nguyễn Văn A','Bí thư Đảng ủy','Sáng','08h00','Họp giao ban','PH số 1','']].forEach((r,i)=>r.forEach((v,k)=>{
+    const c=hd.getCell(9+i,k+1);c.value=v;c.border=khung;c.font=font(i?{}:{bold:true});if(!i)c.fill=to_('F8E9C4');c.alignment={vertical:'middle'}}));
+  if(ten.length){const ds=wb.addWorksheet('Danh sách');ds.columns=[{width:28},{width:45}];ds.addRow(['Lãnh đạo','Chức vụ']).font=font({bold:true});ten.forEach(r=>ds.addRow(r).font=font({}))}
+  await taiVe(wb,'mau-lich-cong-tac-van-ban.xlsx');
 }catch(e){$('#sub').textContent=e.message}};
 
 $('#up').onclick=()=>{$('#file').value='';$('#file').click()};
