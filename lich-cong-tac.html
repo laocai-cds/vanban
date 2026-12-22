@@ -109,6 +109,12 @@ td.now{background:#fff6d6}
 .av{background:#0668a3;color:#fff}
 .ev{background:#fff;border-color:#b9ddef}
 @media(max-width:800px){td{background:#f4fbff}td.now{background:#f4fbff}.wrap{background:none}th.ld{background:#e3f3fc}}
+/* ===== Tên lãnh đạo nổi bật: mỗi người một màu ===== */
+tbody th.ld{background:color-mix(in srgb,var(--a) 10%,#fff)!important;color:#fff}
+tbody th.ld .who{background:var(--a);border-radius:10px;padding:9px 8px;box-shadow:0 6px 14px -8px var(--a)}
+tbody th.ld b{font-size:15px;font-weight:700;color:#fff}
+tbody th.ld small{color:#fff;opacity:.92;font-weight:500}
+tbody th.ld .av{background:#fff;color:var(--a);border:2px solid #ffe68a}
 </style>
 </head>
 <body>
@@ -226,7 +232,9 @@ function render(){
   days.forEach(d=>{const h=el('th',(d.ngay===nay?'★ ':'')+d.thu);h.append(el('small',d.ngay.slice(0,5)));if(d.ngay===nay)h.className='now';hd.append(h)});
   [...new Set(list.map(r=>r.ten))].forEach(ten=>{
     const cua=list.filter(r=>r.ten===ten),tr=el('tr'),a=el('th'),w=el('div'),av=el('span',ten.split(' ').slice(-3).map(x=>x[0]).join('')),info=el('div');
-    a.className='ld';w.className='who';av.className='av';info.append(el('b',ten),el('small',(cua.find(r=>r.cv)||{}).cv||''));w.append(av,info);a.append(w);tr.append(a);
+    a.className='ld';w.className='who';av.className='av';
+    const MAU=['#c1121f','#0757a8','#0b7a43','#c2560a','#6d28d9','#b81d6b','#0a6e7c','#8a5a00','#3730a3','#15616d','#9d174d'];
+    a.style.setProperty('--a',MAU[[...new Set(rows.map(r=>r.ten))].indexOf(ten)%MAU.length]);info.append(el('b',ten),el('small',(cua.find(r=>r.cv)||{}).cv||''));w.append(av,info);a.append(w);tr.append(a);
     days.forEach(d=>{const td=el('td');td.className=[d.ngay===nay?'now':'',d.ngay===chon?'sel':''].join(' ');cua.filter(r=>r.ngay===d.ngay).forEach(r=>td.append(the(r)));tr.append(td)});
     if(!cua.some(r=>r.ngay===chon))tr.className='trong';
     tb.append(tr);
