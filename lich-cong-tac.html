@@ -34,13 +34,14 @@ td small{display:block;color:#5b6475}
   <button type="button" data-w="0" aria-pressed="true">Tuần này</button>
   <button type="button" data-w="1">Tuần sau</button>
   <select id="who" aria-label="Lọc theo lãnh đạo"><option value="">Tất cả lãnh đạo</option></select>
+  <button type="button" id="sync">⟳ Đồng bộ</button>
   <button type="button" id="xls" disabled>Xuất Excel</button>
 </div>
 <div id="out"></div>
 <script>
 const API=(location.hostname.endsWith('.github.io')?'https://vanban.pages.dev/':'')+'lich-nguon';
 const $=s=>document.querySelector(s);
-let rows=[],days=[],seq=0;
+let rows=[],days=[],seq=0,tuan=0;
 const txt=e=>e?e.textContent.replace(/\s+/g,' ').trim():'';
 
 function parse(html){
@@ -87,20 +88,21 @@ function render(){
   $('#xls').disabled=!list.length;
 }
 
-async function load(week){
-  const me=++seq;rows=[];days=[];$('#out').textContent='';$('#xls').disabled=true;$('#sub').textContent='Đang tải…';
+async function load(week,moi){
+  const me=++seq;tuan=week;$('#sync').disabled=!!moi;rows=[];days=[];$('#out').textContent='';$('#xls').disabled=true;$('#sub').textContent=moi?'Đang đồng bộ…':'Đang tải…';
   document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.w===week)));
   try{
-    const r=await fetch(API+'?week='+week);
+    const r=await fetch(API+'?week='+week+(moi?'&moi=1':''),moi?{cache:'no-store'}:{});
     if(!r.ok)throw new Error('Không lấy được lịch (mã '+r.status+').');
     const d=parse(await r.text());if(me!==seq)return;
     rows=d.rows;days=d.days;
     const who=$('#who'),old=who.value;who.length=1;
     [...new Set(rows.map(r=>r.ten))].forEach(n=>who.add(new Option(n,n)));
     who.value=[...who.options].some(o=>o.value===old)?old:'';
-    $('#sub').textContent='Đảng ủy xã Văn Bàn · từ '+days[0].ngay+' đến '+days[days.length-1].ngay;
+    $('#sub').textContent='Đảng ủy xã Văn Bàn · từ '+days[0].ngay+' đến '+days[days.length-1].ngay+(moi?' · Đã đồng bộ lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'');
     render();
   }catch(e){if(me===seq)$('#sub').textContent=e.message||'Không lấy được lịch.'}
+  if(me===seq)$('#sync').disabled=false;
 }
 
 let lib;
@@ -123,7 +125,7 @@ async function xuat(){
 }
 
 document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>load(+b.dataset.w));
-$('#who').onchange=render;$('#xls').onclick=xuat;
+$('#who').onchange=render;$('#xls').onclick=xuat;$('#sync').onclick=()=>load(tuan,true);
 load(0);
 </script>
 </body>
