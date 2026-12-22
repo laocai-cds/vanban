@@ -133,6 +133,18 @@ thead th:nth-child(7){--t:linear-gradient(135deg,#f07a1f,#b74d06)}
 thead th:nth-child(8){--t:linear-gradient(135deg,#e0364a,#a50f22)}
 html body thead th.now{background:linear-gradient(135deg,#ffe27a,#f5b820);color:#5c3b00;box-shadow:inset 0 0 0 2px #fff}
 html body thead th.now small{color:#5c3b00}
+/* Thu gọn đầu trang và hàng nút để bảng rộng hơn (máy tính) */
+@media(min-width:801px){
+ html body .head{padding:4px 62px 4px 12px;gap:10px;border-bottom-width:2px;min-height:46px}
+ .head img{width:32px;height:32px;padding:3px}
+ .head .t{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px}
+ .head h1{font-size:17px}.head .dv{font-size:11.5px}.head #sub{font-size:12px;margin:0}
+ .head .week button{padding:5px 11px;font-size:12px;border-radius:8px}
+ html body .tools{padding:4px 8px;gap:6px}#src{gap:6px}.bar{gap:6px}
+ .tools button,.tools select{padding:5px 11px;font-size:12px;border-radius:8px}
+ html body #out{padding:4px}
+ html body thead th{padding:4px}thead th small{display:inline;margin-left:6px}
+}
 </style>
 </head>
 <body>
