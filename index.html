@@ -1443,8 +1443,8 @@ const nf=new Intl.NumberFormat('vi-VN');
 const num=n=>nf.format(Math.round(n||0));
 const money=n=>num(n)+' ₫';
 const pct=n=>(Math.min(100,Number(n||0)*100)).toFixed(1).replace('.',',')+'%';
-/* Tỷ lệ ở vòng tròn: 2 chữ số thập phân, cắt bỏ (không làm tròn lên), ví dụ 99,81 % */
-const pct2=n=>{const x=Math.min(100,Math.max(0,Number(n||0)*100)),f=Math.floor(x*100+1e-7)/100;return f.toFixed(2).replace('.',',')+' %'};
+/* Tỷ lệ ở vòng tròn: 2 chữ số thập phân, làm tròn, chưa đủ 100% thì không hiện 100,00 % */
+const pct2=n=>{const x=Math.min(100,Math.max(0,Number(n||0)*100)),f=x>=100?100:Math.min(9999,Math.round(x*100+1e-7))/100;return f.toFixed(2).replace('.',',')+' %'};
 // Tỷ lệ = đảng viên đã nộp / (tổng đảng viên - miễn giảm - chuyển sinh hoạt tạm thời)
 /* đọc số theo cả kiểu Việt Nam (1.072.000 · 0,9862 · 98,6%) lẫn kiểu thường */
 const pnum=x=>{if(typeof x==='number')return isFinite(x)?x:0;const t=String(x==null?'':x).trim().replace('%','').replace(/\s/g,'');if(!t)return 0;
@@ -3880,7 +3880,7 @@ html body .hero .eyebrow,html body .hero .eyebrow *{color:#ffe36e!important;-web
 const mo=new MutationObserver(run);
 function run(){const sig=[...hl.querySelectorAll(':scope>div>b')].map(b=>b.textContent).join('|');if(sig===last&&hl.querySelector('.pgs'))return;last=sig;mo.disconnect();
  hl.querySelectorAll('.pgs').forEach(x=>x.remove());
- hl.querySelectorAll(':scope>div').forEach(d=>{const b=d.querySelector('b');if(!b)return;const m=/^([\d.]+)\/([\d.]+)$/.exec(b.textContent.trim());if(!m)return;const a=n(m[1]),t=n(m[2]);if(!t)return;const p=Math.min(100,a/t*100),c=p>=70?'':p>=30?' mid':' low';const e=document.createElement('div');e.className='pgs'+c;e.innerHTML='<i><u style="width:'+p.toFixed(1)+'%"></u></i><em>'+(Math.floor(p*100+1e-9)/100).toFixed(2).replace('.',',')+'%</em>';d.append(e)});
+ hl.querySelectorAll(':scope>div').forEach(d=>{const b=d.querySelector('b');if(!b)return;const m=/^([\d.]+)\/([\d.]+)$/.exec(b.textContent.trim());if(!m)return;const a=n(m[1]),t=n(m[2]);if(!t)return;const p=Math.min(100,a/t*100),c=p>=70?'':p>=30?' mid':' low';const e=document.createElement('div');e.className='pgs'+c;e.innerHTML='<i><u style="width:'+p.toFixed(1)+'%"></u></i><em>'+(p>=100?100:Math.min(9999,Math.round(p*100+1e-7))/100).toFixed(2).replace('.',',')+'%</em>';d.append(e)});
  mo.observe(hl,{childList:true,subtree:true,characterData:true})}
 run()})();
 </script>
@@ -4002,7 +4002,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov().classL
 window.lichQuanTri=function(){return{admin:AUTH.isAdmin(),idToken:AUTH.t()}};
 })();
 </script>
-<script src="tong-ket.js?v=20261222i"></script>
+<script src="tong-ket.js?v=20261222j"></script>
 <link rel="stylesheet" href="khung.css?v=20261222a">
 </body>
 </html>
