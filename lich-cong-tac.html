@@ -24,11 +24,38 @@ td small{display:block;color:#5b6475}
  tr{margin-bottom:8px;border:1px solid #d5e2f2;border-radius:10px;overflow:hidden}
  td{border:0;padding:3px 10px}td:empty{display:none}
 }
+
+/* ===== Màu sắc ===== */
+body{background:linear-gradient(180deg,#e3f1ff,#f7fbff 320px) fixed}
+.head{background:linear-gradient(115deg,#0b4f9c,#1976d2 60%,#14b8c4);color:#fff;border-radius:14px;padding:14px 56px 14px 16px;margin-bottom:12px;box-shadow:0 8px 20px -10px #0b4f9c99}
+.head h1{color:#ffe68a;margin:0 0 2px}.head #sub{color:#fff;margin:0}
+[data-w="-1"],[data-w="0"],[data-w="1"]{background:#e8f2ff;border-color:#9cc5f5;color:#0b4f9c}
+button[aria-pressed=true]{background:linear-gradient(135deg,#1976d2,#0b4f9c);border-color:#0b4f9c;color:#fff}
+#who{background:#f3e8ff;border-color:#d3b4f8;color:#6b21a8}
+#sync{background:linear-gradient(135deg,#fbbf24,#f97316);border-color:#ea8a0c;color:#3b1d00}
+#xls{background:linear-gradient(135deg,#22c55e,#15803d)}
+.day{--c:#1976d2;margin-top:16px}
+h2{display:inline-block;margin:0;padding:6px 16px;border-radius:10px 10px 0 0;background:var(--c);color:#fff}
+table{table-layout:fixed;border-top:3px solid var(--c)}
+th{background:color-mix(in srgb,var(--c) 14%,#fff);color:color-mix(in srgb,var(--c) 70%,#000)}
+th:nth-child(1){width:23%}th:nth-child(2){width:12%}th:nth-child(4){width:19%}th:nth-child(5){width:12%}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--c) 5%,#fff)}
+tbody tr:hover{background:color-mix(in srgb,var(--c) 11%,#fff)}
+.who{display:flex;gap:9px;align-items:flex-start}
+.av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;background:var(--a)}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:700;font-size:12px;margin-right:6px;background:#dcfce7;color:#166534}
+.tag.sang{background:#fef3c7;color:#92400e}.tag.chieu{background:#dbeafe;color:#1e40af}.tag.toi{background:#ede9fe;color:#5b21b6}
+.gio{font-weight:700;color:#b3141c;white-space:nowrap}
+td.dd{color:#0f766e}
+.xe{display:inline-block;padding:2px 8px;border-radius:8px;background:#ffedd5;color:#9a3412;font-size:12.5px}
+@media(max-width:700px){table{table-layout:auto}tbody tr{border-left:5px solid var(--c)}h2{border-radius:10px;margin-bottom:8px}table{border-top:0;background:transparent}tbody tr:nth-child(odd){background:#fff}}
 </style>
 </head>
 <body>
+<div class="head">
 <h1>Lịch công tác tuần</h1>
 <p id="sub" role="status" aria-live="polite">Đang tải…</p>
+</div>
 <div class="bar">
   <button type="button" data-w="-1">Tuần trước</button>
   <button type="button" data-w="0" aria-pressed="true">Tuần này</button>
@@ -69,20 +96,30 @@ function parse(html){
 const shown=()=>rows.filter(r=>!$('#who').value||r.ten===$('#who').value);
 function el(tag,text){const e=document.createElement(tag);if(text!=null)e.textContent=text;return e}
 
+const MAU=['#1976d2','#0f9d58','#d9480f','#7c3aed','#c2185b','#0e7490','#b3141c'];
+const AV=['#b3141c','#1976d2','#0f9d58','#d9480f','#7c3aed','#c2185b','#0e7490','#a16207','#4338ca','#15803d','#9d174d'];
 function render(){
   const out=$('#out'),list=shown();out.textContent='';
-  days.forEach(d=>{
+  const names=[...new Set(rows.map(r=>r.ten))];
+  days.forEach((d,i)=>{
     const l=list.filter(r=>r.ngay===d.ngay);if(!l.length)return;
-    out.append(el('h2',d.thu+', '+d.ngay));
+    const box=el('section');box.className='day';box.style.setProperty('--c',MAU[i%MAU.length]);
+    box.append(el('h2',d.thu+', '+d.ngay));
     const t=el('table'),hd=el('tr'),tb=el('tbody'),th=el('thead');
     ['Lãnh đạo','Thời gian','Nội dung','Địa điểm','Ghi chú'].forEach(x=>hd.append(el('th',x)));
     th.append(hd);t.append(th,tb);
     l.forEach(r=>{
-      const tr=el('tr'),a=el('td'),b=el('b',r.ten);a.append(b,el('small',r.cv));
-      tr.append(a,el('td',[r.buoi,r.gio].filter(Boolean).join(' ')),el('td',r.nd),el('td',r.dd),el('td',r.gc));
-      tb.append(tr);
+      const tr=el('tr'),a=el('td'),w=el('div'),av=el('span',r.ten.split(' ').slice(-3).map(x=>x[0]).join('')),info=el('div');
+      w.className='who';av.className='av';av.style.setProperty('--a',AV[names.indexOf(r.ten)%AV.length]);
+      info.append(el('b',r.ten),el('small',r.cv));w.append(av,info);a.append(w);
+      const tg=el('td');
+      if(r.buoi){const k=el('span',r.buoi);k.className='tag '+({'sáng':'sang','chiều':'chieu','tối':'toi'}[r.buoi.toLowerCase()]||'');tg.append(k)}
+      if(r.gio){const g=el('span',r.gio);g.className='gio';tg.append(g)}
+      const dd=el('td',r.dd);dd.className='dd';
+      const gc=el('td');if(r.gc){const k=el('span',r.gc);k.className='xe';gc.append(k)}
+      tr.append(a,tg,el('td',r.nd),dd,gc);tb.append(tr);
     });
-    out.append(t);
+    box.append(t);out.append(box);
   });
   if(!list.length)out.append(el('p','Không có lịch công tác.'));
   $('#xls').disabled=!list.length;
