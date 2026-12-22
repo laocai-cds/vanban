@@ -237,19 +237,61 @@ async function load(week,moi){
 let lib;
 function loadXLSX(){if(window.XLSX)return Promise.resolve();return lib||(lib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.integrity='sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw';s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>{lib=null;no(new Error('Không tải được thư viện Excel.'))};document.head.appendChild(s)}))}
 
+let libE;
+function loadExcelJS(){if(window.ExcelJS)return Promise.resolve();return libE||(libE=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';s.integrity='sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz';s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>{libE=null;no(new Error('Không tải được thư viện Excel.'))};document.head.appendChild(s)}))}
+
 async function xuat(){
   try{
-    await loadXLSX();
-    const from=days[0].ngay,to=days[days.length-1].ngay;
-    const data=[['LỊCH CÔNG TÁC ĐẢNG ỦY XÃ VĂN BÀN'],['Từ ngày '+from+' đến ngày '+to],[],
-      ['Thứ','Ngày','Lãnh đạo','Chức vụ','Buổi','Giờ','Nội dung công tác','Địa điểm','Ghi chú'],
-      ...shown().map(r=>[r.thu,r.ngay,r.ten,r.cv,r.buoi,r.gio,r.nd,r.dd,r.gc])];
-    const ws=XLSX.utils.aoa_to_sheet(data);
-    ws['!cols']=[10,11,22,30,9,7,70,36,20].map(wch=>({wch}));
-    ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:8}},{s:{r:1,c:0},e:{r:1,c:8}}];
-    ws['!autofilter']={ref:'A4:I'+data.length};
-    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Lịch tuần');
-    XLSX.writeFile(wb,'lich-cong-tac-van-ban-'+from.split('/').reverse().join('')+'.xlsx');
+    await loadExcelJS();
+    const from=days[0].ngay,to=days[days.length-1].ngay,list=shown();
+    const wb=new ExcelJS.Workbook();
+    const ws=wb.addWorksheet('Lịch tuần',{views:[{state:'frozen',ySplit:4,showGridLines:false}],
+      pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,printTitlesRow:'4:4',
+        margins:{left:.3,right:.3,top:.4,bottom:.5,header:.2,footer:.2}},
+      headerFooter:{oddFooter:'&CTrang &P/&N'}});
+    ws.columns=[24,24,10,8,62,32,20].map(width=>({width}));
+    const to_=c=>({type:'pattern',pattern:'solid',fgColor:{argb:'FF'+c}});
+    const vien={style:'thin',color:{argb:'FFD9CFC0'}},khung={top:vien,left:vien,bottom:vien,right:vien};
+    const font=o=>Object.assign({name:'Times New Roman',size:12},o);
+    const dong=(n,text,o,nen,cao)=>{ws.mergeCells(n,1,n,7);const c=ws.getCell(n,1);c.value=text;c.font=font(o);c.alignment={horizontal:'center',vertical:'middle'};if(nen)c.fill=to_(nen);ws.getRow(n).height=cao};
+    dong(1,'LỊCH CÔNG TÁC TUẦN - ĐẢNG ỦY XÃ VĂN BÀN',{size:17,bold:true,color:{argb:'FFFFFFFF'}},'9B1C1C',32);
+    dong(2,'Từ ngày '+from+' đến ngày '+to,{italic:true,color:{argb:'FF9B1C1C'}},'FBEED0',21);
+    ws.getRow(3).height=6;
+    ['Lãnh đạo','Chức vụ','Buổi','Giờ','Nội dung công tác','Địa điểm','Ghi chú'].forEach((t,i)=>{
+      const c=ws.getCell(4,i+1);c.value=t;c.font=font({bold:true,color:{argb:'FFFFFFFF'}});c.fill=to_('7F1418');c.border=khung;c.alignment={horizontal:'center',vertical:'middle'}});
+    ws.getRow(4).height=24;
+    const MAUB={'sáng':['FBEED0','8A5A00'],'chiều':['E4E9F2','2F4A75'],'tối':['ECE6F6','553C8B'],'cả ngày':['E5F1E6','2E6B3A']};
+    // ước lượng số dòng để đặt chiều cao, Excel không tự giãn ô đã gộp
+    const soDong=(v,w)=>String(v||'').split('\n').reduce((n,x)=>n+Math.max(1,Math.ceil(x.length/(w*1.05))),0);
+    let n=5;
+    days.forEach(d=>{
+      const l=list.filter(r=>r.ngay===d.ngay);if(!l.length)return;
+      dong(n,d.thu.toUpperCase()+'  -  '+d.ngay,{bold:true,size:12.5,color:{argb:'FF9B1C1C'}},'F8E9C4',22);
+      ws.getCell(n,1).alignment={horizontal:'left',vertical:'middle',indent:1};ws.getCell(n,1).border=khung;n++;
+      let dau=n;
+      l.forEach((r,i)=>{
+        const moi=!i||l[i-1].ten!==r.ten;if(moi)dau=n;
+        const row=ws.getRow(n);
+        [moi?r.ten:'',moi?r.cv:'',r.buoi,r.gio,r.nd,r.dd,r.gc].forEach((v,k)=>{
+          const c=row.getCell(k+1);c.value=v||'';c.border=khung;
+          c.font=font(k===0?{bold:true}:k===1?{size:11,color:{argb:'FF6B6158'}}:k===3?{bold:true,color:{argb:'FF9B1C1C'}}:{});
+          c.alignment={vertical:'middle',horizontal:k===2||k===3?'center':'left',wrapText:true};
+        });
+        const m=MAUB[r.buoi.toLowerCase()];if(m){const c=row.getCell(3);c.fill=to_(m[0]);c.font=font({bold:true,color:{argb:'FF'+m[1]}})}
+        row.height=Math.max(1,soDong(r.nd,62),soDong(r.dd,32),soDong(r.gc,20))*16+8;
+        n++;
+        if(!l[i+1]||l[i+1].ten!==r.ten){
+          // cột chức vụ dài mà người chỉ có một, hai việc: nới thêm chiều cao
+          let cao=0;for(let k=dau;k<n;k++)cao+=ws.getRow(k).height;
+          const can=soDong(r.cv,22)*15+6;if(can>cao)ws.getRow(n-1).height+=can-cao;
+          if(n-dau>1){ws.mergeCells(dau,1,n-1,1);ws.mergeCells(dau,2,n-1,2)}
+        }
+      });
+    });
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    a.download='lich-cong-tac-van-ban-'+from.split('/').reverse().join('')+'.xlsx';
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   }catch(e){$('#sub').textContent=e.message}
 }
 
